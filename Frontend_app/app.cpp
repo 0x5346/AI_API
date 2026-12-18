@@ -33,6 +33,7 @@ constexpr int ID_BTN_GET_FORCE		= 119;
 constexpr int ID_BTN_GET_PAN		= 120;
 constexpr int ID_BTN_GET_PITCH		= 121;
 constexpr int ID_BTN_GET_ROLL		= 122;
+constexpr int ID_BTN_API			= 123;
 
 // Definicja zmiennych slużących do pokazywania statusu i wartości siły, pan, pitch i roll na ekranie
 static TCHAR szWindowClass[] = _T("Sterownik");
@@ -129,6 +130,30 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 			120, 32,
 			hWnd,
 			reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_BTN_SEND)),
+			hInst,
+			nullptr
+		);
+		CreateWindowEx(
+			0,
+			_T("BUTTON"),
+			_T("Hello"),
+			WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_PUSHBUTTON,
+			146, 32,
+			120, 32,
+			hWnd,
+			reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_BTN_HELLO)),
+			hInst,
+			nullptr
+		);
+		CreateWindowEx(
+			0,
+			_T("BUTTON"),
+			_T("API"),
+			WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_PUSHBUTTON,
+			276, 32,
+			120, 32,
+			hWnd,
+			reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_BTN_API)),
 			hInst,
 			nullptr
 		);
@@ -726,6 +751,40 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 						if (auto res = cli.Get("/control/get/pan")) {
 							wstring body(res->body.begin(), res->body.end());
 							wsprintf(g_panText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+						}).detach();
+					break;
+				}
+				case ID_BTN_HELLO: {
+					_tcscpy_s(g_statusText, _T("Kliknięto: hello"));
+					InvalidateRect(hWnd, nullptr, TRUE);
+
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/hello")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+						}).detach();
+					break;
+				}
+				case ID_BTN_API: {
+					_tcscpy_s(g_statusText, _T("Kliknięto: API"));
+					InvalidateRect(hWnd, nullptr, TRUE);
+
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/api")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
 						}
 						else {
 							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
