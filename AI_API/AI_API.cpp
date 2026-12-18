@@ -99,6 +99,23 @@ int main()
         res.set_content("Force set to " + to_string(val), "text/plain");
 	});
 
+	srv.Get("/control/get/force", [&force](const Request& req, Response& res) {
+		const int current_force = force.load(memory_order_relaxed);
+		res.set_content("Current force: " + to_string(current_force), "text/plain");
+	});
+
+	srv.Get("/control/get/pan", [&last_pan, &pan_angle](const Request& req, Response& res) {
+		res.set_content("Current pan: " + to_string(static_cast<int>(last_pan.load())) + ", angle: " + to_string(pan_angle.load()), "text/plain");
+	});
+
+	srv.Get("/control/get/pitch", [&last_pitch, &pitch_angle](const Request& req, Response& res) {
+		res.set_content("Current pitch: " + to_string(static_cast<int>(last_pitch.load())) + ", angle: " + to_string(pitch_angle.load()), "text/plain");
+	});
+
+	srv.Get("/control/get/roll", [&last_roll, &roll_angle](const Request& req, Response& res) {
+		res.set_content("Current roll: " + to_string(static_cast<int>(last_roll.load())) + ", angle: " + to_string(roll_angle.load()), "text/plain");
+	});
+
 	// Definicja endpointów sterowania nachyleniem drona (PAN)
 	srv.Get("/control/pan/none", [](const Request& req, Response& res) {
 		res.set_content("Pan command 'none' received", "text/plain");

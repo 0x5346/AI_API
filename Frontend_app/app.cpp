@@ -29,15 +29,25 @@ constexpr int ID_BTN_PITCH_NONE		= 115;
 constexpr int ID_BTN_ROLL_LEFT		= 116;
 constexpr int ID_BTN_ROLL_RIGHT		= 117;
 constexpr int ID_BTN_ROLL_NONE		= 118;
+constexpr int ID_BTN_GET_FORCE		= 119;
+constexpr int ID_BTN_GET_PAN		= 120;
+constexpr int ID_BTN_GET_PITCH		= 121;
+constexpr int ID_BTN_GET_ROLL		= 122;
 
+// Definicja zmiennych slużących do pokazywania statusu i wartości siły, pan, pitch i roll na ekranie
 static TCHAR szWindowClass[] = _T("Sterownik");
 static TCHAR szTitle[] = _T("Aplikacja sterująca dronem");
 static TCHAR g_statusText[256] = _T("Gotowy");
+static TCHAR g_forceText[256] = _T("Siła: 0");
+static TCHAR g_panText[256] = _T("Pan: 0");
+static TCHAR g_pitchText[256] = _T("Pitch: 0");
+static TCHAR g_rollText[256] = _T("Roll: 0");
 
 HINSTANCE hInst;
 
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
 
+// main 
 int WINAPI WinMain(
 	_In_ HINSTANCE hInstance,
 	_In_opt_ HINSTANCE hPrevInstance,
@@ -119,6 +129,54 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 			120, 32,
 			hWnd,
 			reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_BTN_SEND)),
+			hInst,
+			nullptr
+		);
+		CreateWindowEx(
+			0,
+			_T("BUTTON"),
+			_T("Get Force"),
+			WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_PUSHBUTTON,
+			536, 32,
+			120, 32,
+			hWnd,
+			reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_BTN_GET_FORCE)),
+			hInst,
+			nullptr
+		);
+		CreateWindowEx(
+			0,
+			_T("BUTTON"),
+			_T("Get Pan"),
+			WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_PUSHBUTTON,
+			536, 74,
+			120, 32,
+			hWnd,
+			reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_BTN_GET_PAN)),
+			hInst,
+			nullptr
+		);
+		CreateWindowEx(
+			0,
+			_T("BUTTON"),
+			_T("Get Pitch"),
+			WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_PUSHBUTTON,
+			536, 116,
+			120, 32,
+			hWnd,
+			reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_BTN_GET_PITCH)),
+			hInst,
+			nullptr
+		);
+		CreateWindowEx(
+			0,
+			_T("BUTTON"),
+			_T("Get Roll"),
+			WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_PUSHBUTTON,
+			536, 158,
+			120, 32,
+			hWnd,
+			reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_BTN_GET_ROLL)),
 			hInst,
 			nullptr
 		);
@@ -321,294 +379,363 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 		if (HIWORD(wParam) == BN_CLICKED) {
 			const int id = LOWORD(wParam);
 			switch (id) {
-			case ID_BTN_SEND: {
-				_tcscpy_s(g_statusText, _T("Kliknięto: Połącz"));
-				InvalidateRect(hWnd, nullptr, TRUE);
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
+				case ID_BTN_SEND: {
+					_tcscpy_s(g_statusText, _T("Kliknięto: Połącz"));
+					InvalidateRect(hWnd, nullptr, TRUE);
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
 
-					if (auto res = cli.Get("/")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
-					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break;
-			}
-			case ID_BTN_FORWARD: {
-				_tcscpy_s(g_statusText, _T("Kliknięto: Forward"));
-				InvalidateRect(hWnd, nullptr, TRUE);
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-
-					if (auto res = cli.Get("/control/forward")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
-					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break;
-			}
-			case ID_BTN_BACKWARD: {
-				_tcscpy_s(g_statusText, _T("Kliknięto: Backward"));
-				InvalidateRect(hWnd, nullptr, TRUE);
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-
-					if (auto res = cli.Get("/control/backward")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
-					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break;
-			}
-			case ID_BTN_LEFT: { 
-				_tcscpy_s(g_statusText, _T("Kliknięto: Left")); 
-				InvalidateRect(hWnd, nullptr, TRUE);
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-					if (auto res = cli.Get("/control/left")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
-					InvalidateRect(hWnd, nullptr, TRUE);
+						if (auto res = cli.Get("/")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
 					}).detach();
-				break; 
-			}
-			case ID_BTN_RIGHT: { 
-				_tcscpy_s(g_statusText, _T("Kliknięto: Right")); 
-				InvalidateRect(hWnd, nullptr, TRUE);
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-					if (auto res = cli.Get("/control/right")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
+					break;
+				}
+				case ID_BTN_FORWARD: {
+					_tcscpy_s(g_statusText, _T("Kliknięto: Forward"));
 					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break; 
-			}
-			case ID_BTN_UPWARD: { 
-				_tcscpy_s(g_statusText, _T("Kliknięto: Upward"));
-				InvalidateRect(hWnd, nullptr, TRUE);
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
 
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-					if (auto res = cli.Get("/control/upward")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
+						if (auto res = cli.Get("/control/forward")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break;
+				}
+				case ID_BTN_BACKWARD: {
+					_tcscpy_s(g_statusText, _T("Kliknięto: Backward"));
 					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break; 
-			}
-			case ID_BTN_DOWNWARD:{ 
-				_tcscpy_s(g_statusText, _T("Kliknięto: Downward")); 
-				InvalidateRect(hWnd, nullptr, TRUE);
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
 
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-					if (auto res = cli.Get("/control/downward")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
+						if (auto res = cli.Get("/control/backward")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break;
+				}
+				case ID_BTN_LEFT: { 
+					_tcscpy_s(g_statusText, _T("Kliknięto: Left")); 
 					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break; 
-			}
-			case ID_BTN_NONE: { 
-				_tcscpy_s(g_statusText, _T("Kliknięto: None")); 
-				InvalidateRect(hWnd, nullptr, TRUE);
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/left")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+						}).detach();
+					break; 
+				}
+				case ID_BTN_RIGHT: { 
+					_tcscpy_s(g_statusText, _T("Kliknięto: Right")); 
+					InvalidateRect(hWnd, nullptr, TRUE);
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/right")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break; 
+				}
+				case ID_BTN_UPWARD: { 
+					_tcscpy_s(g_statusText, _T("Kliknięto: Upward"));
+					InvalidateRect(hWnd, nullptr, TRUE);
 
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-					if (auto res = cli.Get("/control/none")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/upward")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break; 
+				}
+				case ID_BTN_DOWNWARD:{ 
+					_tcscpy_s(g_statusText, _T("Kliknięto: Downward")); 
 					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break; 
-			}
-			case ID_BTN_PAN_LEFT: { 
-				_tcscpy_s(g_statusText, _T("Kliknięto: Pan left")); 
-				InvalidateRect(hWnd, nullptr, TRUE);
 
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-					if (auto res = cli.Get("/control/pan/left")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/downward")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break; 
+				}
+				case ID_BTN_NONE: { 
+					_tcscpy_s(g_statusText, _T("Kliknięto: None")); 
 					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break; 
-			}
-			case ID_BTN_PAN_RIGHT: { 
-				_tcscpy_s(g_statusText, _T("Kliknięto: Pan right")); 
-				InvalidateRect(hWnd, nullptr, TRUE);
 
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-					if (auto res = cli.Get("/control/pan/right")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/none")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break; 
+				}
+				case ID_BTN_PAN_LEFT: { 
+					_tcscpy_s(g_statusText, _T("Kliknięto: Pan left")); 
 					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break; 
-			}
-			case ID_BTN_PAN_NONE: { 
-				_tcscpy_s(g_statusText, _T("Kliknięto: Pan none"));
-				InvalidateRect(hWnd, nullptr, TRUE);
 
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-					if (auto res = cli.Get("/control/pan/none")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/pan/left")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break; 
+				}
+				case ID_BTN_PAN_RIGHT: { 
+					_tcscpy_s(g_statusText, _T("Kliknięto: Pan right")); 
 					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break; 
-			}
-			case ID_BTN_PITCH_UP: { 
-				_tcscpy_s(g_statusText, _T("Kliknięto: Pitch up")); 
-				InvalidateRect(hWnd, nullptr, TRUE);
 
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-					if (auto res = cli.Get("/control/pitch/up")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/pan/right")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break; 
+				}
+				case ID_BTN_PAN_NONE: { 
+					_tcscpy_s(g_statusText, _T("Kliknięto: Pan none"));
 					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break; 
-			}
-			case ID_BTN_PITCH_DOWN: { 
-				_tcscpy_s(g_statusText, _T("Kliknięto: Pitch down")); 
-				InvalidateRect(hWnd, nullptr, TRUE);
 
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-					if (auto res = cli.Get("/control/pitch/down")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/pan/none")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break; 
+				}
+				case ID_BTN_PITCH_UP: { 
+					_tcscpy_s(g_statusText, _T("Kliknięto: Pitch up")); 
 					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break; 
-			}
-			case ID_BTN_PITCH_NONE: { 
-				_tcscpy_s(g_statusText, _T("Kliknięto: Pitch none")); 
-				InvalidateRect(hWnd, nullptr, TRUE);
 
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-					if (auto res = cli.Get("/control/pitch/none")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/pitch/up")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break; 
+				}
+				case ID_BTN_PITCH_DOWN: { 
+					_tcscpy_s(g_statusText, _T("Kliknięto: Pitch down")); 
 					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break; 
-			}
-			case ID_BTN_ROLL_LEFT: { 
-				_tcscpy_s(g_statusText, _T("Kliknięto: Roll left")); 
-				InvalidateRect(hWnd, nullptr, TRUE);
 
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-					if (auto res = cli.Get("/control/roll/left")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/pitch/down")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break; 
+				}
+				case ID_BTN_PITCH_NONE: { 
+					_tcscpy_s(g_statusText, _T("Kliknięto: Pitch none")); 
 					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break; 
-			}
-			case ID_BTN_ROLL_RIGHT: { 
-				_tcscpy_s(g_statusText, _T("Kliknięto: Roll right")); 
-				InvalidateRect(hWnd, nullptr, TRUE);
 
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-					if (auto res = cli.Get("/control/roll/right")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/pitch/none")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break; 
+				}
+				case ID_BTN_ROLL_LEFT: { 
+					_tcscpy_s(g_statusText, _T("Kliknięto: Roll left")); 
 					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break; 
-			}
-			case ID_BTN_ROLL_NONE: { 
-				_tcscpy_s(g_statusText, _T("Kliknięto: Roll none")); 
-				InvalidateRect(hWnd, nullptr, TRUE);
 
-				thread([hWnd]() {
-					Client cli("localhost", 8080);
-					if (auto res = cli.Get("/control/roll/none")) {
-						std::wstring body(res->body.begin(), res->body.end());
-						wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
-					}
-					else {
-						wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
-					}
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/roll/left")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break; 
+				}
+				case ID_BTN_ROLL_RIGHT: { 
+					_tcscpy_s(g_statusText, _T("Kliknięto: Roll right")); 
 					InvalidateRect(hWnd, nullptr, TRUE);
-				}).detach();
-				break; 
-			}
-			default: break;
+
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/roll/right")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break; 
+				}
+				case ID_BTN_ROLL_NONE: { 
+					_tcscpy_s(g_statusText, _T("Kliknięto: Roll none")); 
+					InvalidateRect(hWnd, nullptr, TRUE);
+
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/roll/none")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+					}).detach();
+					break; 
+				}
+				case ID_BTN_GET_FORCE: {
+					_tcscpy_s(g_statusText, _T("Kliknięto: Get Force"));
+					InvalidateRect(hWnd, nullptr, TRUE);
+
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/get/force")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_forceText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+						}).detach();
+					break;
+				}
+				case ID_BTN_GET_ROLL: {
+					_tcscpy_s(g_statusText, _T("Kliknięto: Get Roll"));
+					InvalidateRect(hWnd, nullptr, TRUE);
+
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/get/roll")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_rollText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+						}).detach();
+					break;
+				}
+				case ID_BTN_GET_PITCH: {
+					_tcscpy_s(g_statusText, _T("Kliknięto: Get Pitch"));
+					InvalidateRect(hWnd, nullptr, TRUE);
+
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/get/pitch")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_pitchText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+						}).detach();
+					break;
+				}
+				case ID_BTN_GET_PAN: {
+					_tcscpy_s(g_statusText, _T("Kliknięto: Get Pan"));
+					InvalidateRect(hWnd, nullptr, TRUE);
+
+					thread([hWnd]() {
+						Client cli("localhost", 8080);
+						if (auto res = cli.Get("/control/get/pan")) {
+							wstring body(res->body.begin(), res->body.end());
+							wsprintf(g_panText, _T("Odpowiedź serwera: %s"), body.c_str());
+						}
+						else {
+							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
+						}
+						InvalidateRect(hWnd, nullptr, TRUE);
+						}).detach();
+					break;
+				}
+
+				default: break;
 			}
 			InvalidateRect(hWnd, nullptr, TRUE);
 		}
@@ -625,6 +752,18 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 		TextOut(hdc,
 			5, 380,
 			g_statusText, static_cast<int>(_tcslen(g_statusText)));
+		TextOut(hdc,
+			5, 400,
+			g_forceText, static_cast<int>(_tcslen(g_forceText)));
+		TextOut(hdc,
+			65, 400,
+			g_panText, static_cast<int>(_tcslen(g_panText)));
+		TextOut(hdc,
+			115, 400,
+			g_pitchText, static_cast<int>(_tcslen(g_pitchText)));
+		TextOut(hdc,
+			175, 400,
+			g_rollText, static_cast<int>(_tcslen(g_rollText)));
 
 		EndPaint(hWnd, &ps);
 		break;
