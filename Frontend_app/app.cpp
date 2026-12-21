@@ -699,7 +699,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 						Client cli("localhost", 8080);
 						if (auto res = cli.Get("/control/get/force")) {
 							wstring body(res->body.begin(), res->body.end());
-							wsprintf(g_forceText, _T("Odpowiedź serwera: %s"), body.c_str());
+							wsprintf(g_forceText, _T("Force: %s"), body.c_str());
 						}
 						else {
 							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
@@ -716,7 +716,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 						Client cli("localhost", 8080);
 						if (auto res = cli.Get("/control/get/roll")) {
 							wstring body(res->body.begin(), res->body.end());
-							wsprintf(g_rollText, _T("Odpowiedź serwera: %s"), body.c_str());
+							wsprintf(g_rollText, _T("Roll: %s"), body.c_str());
 						}
 						else {
 							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
@@ -733,7 +733,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 						Client cli("localhost", 8080);
 						if (auto res = cli.Get("/control/get/pitch")) {
 							wstring body(res->body.begin(), res->body.end());
-							wsprintf(g_pitchText, _T("Odpowiedź serwera: %s"), body.c_str());
+							wsprintf(g_pitchText, _T("Pitch: %s"), body.c_str());
 						}
 						else {
 							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
@@ -750,7 +750,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 						Client cli("localhost", 8080);
 						if (auto res = cli.Get("/control/get/pan")) {
 							wstring body(res->body.begin(), res->body.end());
-							wsprintf(g_panText, _T("Odpowiedź serwera: %s"), body.c_str());
+							wsprintf(g_panText, _T("Pan: %s"), body.c_str());
 						}
 						else {
 							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());
@@ -784,7 +784,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 						Client cli("localhost", 8080);
 						if (auto res = cli.Get("/api")) {
 							wstring body(res->body.begin(), res->body.end());
-							wsprintf(g_statusText, _T("Odpowiedź serwera: %s"), body.c_str());
+							wsprintf(g_statusText, _T("API: %s"), body.c_str());
 						}
 						else {
 							wsprintf(g_statusText, _T("Błąd połączenia: %d"), (int)res.error());

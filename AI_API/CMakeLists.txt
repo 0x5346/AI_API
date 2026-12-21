@@ -3,7 +3,7 @@
 #
 
 # Dodaj źródło do pliku wykonywalnego tego projektu.
-add_executable (AI_API "AI_API.cpp" "AI_API.h"  "dron_driver.cpp" "dron_driver.h" "httplib.h")
+add_executable (AI_API "AI_API.cpp" "AI_API.h"    "httplib.h")
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET AI_API PROPERTY CXX_STANDARD 20)

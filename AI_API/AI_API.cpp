@@ -2,7 +2,6 @@
 //
 
 #include "AI_API.h"
-#include "dron_driver.h"
 #include "httplib.h"
 #include <iostream>
 #include <string>
@@ -101,19 +100,22 @@ int main()
 
 	srv.Get("/control/get/force", [&force](const Request& req, Response& res) {
 		const int current_force = force.load(memory_order_relaxed);
-		res.set_content("Current force: " + to_string(current_force), "text/plain");
+		res.set_content(to_string(current_force), "text/plain");
 	});
 
-	srv.Get("/control/get/pan", [&last_pan, &pan_angle](const Request& req, Response& res) {
-		res.set_content("Current pan: " + to_string(static_cast<int>(last_pan.load())) + ", angle: " + to_string(pan_angle.load()), "text/plain");
+	srv.Get("/control/get/pan", [&pan_angle](const Request& req, Response& res) {
+		const int current_pan_angle = pan_angle.load(memory_order_relaxed);
+		res.set_content(to_string(current_pan_angle), "text/plain");
 	});
 
-	srv.Get("/control/get/pitch", [&last_pitch, &pitch_angle](const Request& req, Response& res) {
-		res.set_content("Current pitch: " + to_string(static_cast<int>(last_pitch.load())) + ", angle: " + to_string(pitch_angle.load()), "text/plain");
+	srv.Get("/control/get/pitch", [&pitch_angle](const Request& req, Response& res) {
+		const int current_pitch_angle = pitch_angle.load(memory_order_relaxed);
+		res.set_content(to_string(current_pitch_angle), "text/plain");
 	});
 
-	srv.Get("/control/get/roll", [&last_roll, &roll_angle](const Request& req, Response& res) {
-		res.set_content("Current roll: " + to_string(static_cast<int>(last_roll.load())) + ", angle: " + to_string(roll_angle.load()), "text/plain");
+	srv.Get("/control/get/roll", [&roll_angle](const Request& req, Response& res) {
+		const int current_roll_angle = roll_angle.load(memory_order_relaxed);
+		res.set_content(to_string(current_roll_angle), "text/plain");
 	});
 
 	// Definicja endpointów sterowania nachyleniem drona (PAN)
